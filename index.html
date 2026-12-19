@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11151b">
+    <title>DJ Labs — Game Library</title>
+    <link rel="icon" type="image/svg+xml" href="favicon.svg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <section id="authGate" class="auth-gate" aria-labelledby="authHeading">
+      <div class="auth-showcase">
+        <div class="auth-brand-mark" aria-hidden="true">DJ</div>
+        <p class="auth-kicker">DAD &amp; SON STUDIO</p>
+        <h1>Good games.<br><span>Great company.</span></h1>
+        <p class="auth-intro">Sign in to your DJ Labs account to reach your library, game updates, and studio releases.</p>
+        <div class="auth-orbit"><span class="auth-ship">✦</span><span class="auth-orbit-label">DJ LABS ORIGINALS</span></div>
+      </div>
+      <div class="auth-form-wrap">
+        <div class="auth-mobile-brand"><span class="auth-brand-mark" aria-hidden="true">DJ</span><span>DJ LABS <small>DAD &amp; SON STUDIO</small></span></div>
+        <form id="authForm" class="auth-card">
+          <p class="eyebrow"><span class="live-dot"></span><span id="authEyebrow">MEMBER ACCESS</span></p>
+          <h2 id="authHeading">Welcome back</h2>
+          <p id="authIntro" class="auth-form-intro">Enter your email and we’ll send you a secure sign-in code.</p>
+          <label for="authEmail">Email address</label>
+          <input id="authEmail" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <div id="codeField" class="hidden">
+            <label for="authCode">Email code</label>
+            <input id="authCode" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="6-digit code">
+          </div>
+          <div class="auth-links">
+            <button id="changeEmail" type="button" class="text-link hidden">Use a different email</button>
+            <button id="resendCode" type="button" class="text-link hidden">Resend code</button>
+            <button id="authSwitch" type="button" class="text-link">Create an account</button>
+          </div>
+          <button id="authSubmit" type="submit" class="primary-btn auth-submit">SEND SIGN-IN CODE</button>
+          <p id="authStatus" class="auth-status" role="status" aria-live="polite"></p>
+          <p class="auth-legal">A secure sign-in for your DJ Labs games and studio updates.</p>
+        </form>
+        <p class="auth-footer">A small studio. A whole universe of games.</p>
+      </div>
+    </section>
+
+    <div id="launcherApp" class="shell hidden">
+      <header class="topbar">
+        <button class="brand" data-view="library" aria-label="DJ Labs home">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 64 64" fill="none">
+              <path d="M7 48h50v4H7z" fill="#64748b"/>
+              <path d="M31 12h3v4h4v3h-4v4h-3v-4h-4v-3h4z" fill="#f3ae42"/>
+              <circle cx="21" cy="25" r="6" fill="#eab696"/>
+              <path d="M14 48c0-10 2-15 7-15s8 5 8 15" fill="#38bdf8"/>
+              <circle cx="43" cy="29" r="5" fill="#f2c6a6"/>
+              <path d="M36 48c0-8 2-12 7-12s8 4 8 12" fill="#22c55e"/>
+              <rect x="26" y="36" width="13" height="9" rx="1" fill="#14171d" stroke="#94a3b8"/>
+              <rect x="29" y="38" width="7" height="5" fill="#38bdf8"/>
+            </svg>
+          </span>
+          <span class="brand-copy"><strong>DJ LABS</strong><small>DAD &amp; SON STUDIO</small></span>
+        </button>
+        <nav class="tabs" aria-label="Main navigation">
+          <button class="tab active" data-view="library">Library</button>
+          <button class="tab" data-view="store">Store</button>
+          <button class="tab" data-view="updates">Updates</button>
+          <button class="tab" data-view="settings">Settings</button>
+        </nav>
+        <button id="accountButton" class="account account-button" type="button" title="Sign out">
+          <span><strong id="accountEmail">PLAYER</strong><small>ONLINE · DJ LABS · SIGN OUT</small></span>
+          <span id="accountAvatar" class="avatar">DJ</span>
+        </button>
+      </header>
+
+      <div class="workspace">
+        <aside class="sidebar">
+          <div class="side-heading"><span>YOUR LIBRARY</span><span id="libraryCount">0</span></div>
+          <div id="sideGames" class="side-games"></div>
+          <div class="side-foot"><span>GAME CATALOG</span><strong id="catalogStatus">Not connected</strong></div>
+        </aside>
+
+        <main class="content">
+          <section id="view-library" class="view">
+            <div class="hero">
+              <div class="hero-art">
+                <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div>
+                <div class="hero-star">✦</div>
+                <div class="ship"><span></span></div>
+                <div class="hero-caption">DJ LABS <i>ORIGINALS</i></div>
+              </div>
+              <div class="hero-copy">
+                <div class="eyebrow"><span class="live-dot"></span><span id="heroStatus">YOUR NEXT ADVENTURE</span></div>
+                <h1 id="heroTitle">Welcome to<br>DJ Labs.</h1>
+                <p id="heroDesc">Your games, updates, and weekend play sessions—all in one place. Connect your game catalog to get started.</p>
+                <div class="hero-actions">
+                  <button class="primary-btn" id="heroAction">CONNECT CATALOG</button>
+                  <span class="hero-note">WINDOWS GAME LIBRARY</span>
+                </div>
+                <div class="hero-meta"><span><small>IN YOUR LIBRARY</small><strong id="heroGames">0 GAMES</strong></span><span><small>UPDATES</small><strong id="heroUpdates">READY WHEN YOU ARE</strong></span></div>
+              </div>
+            </div>
+            <div class="section-head">
+              <div><p class="eyebrow">THE COLLECTION</p><h2>Your games</h2></div>
+              <label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search games"></label>
+            </div>
+            <div id="gamesGrid" class="games-grid"></div>
+          </section>
+
+          <section id="view-store" class="view hidden">
+            <div class="page-heading"><p class="eyebrow">DISCOVER</p><h1>DJ Labs Store</h1><p>Connect your catalog to feature upcoming releases and new games.</p></div>
+            <div class="feature-card"><div class="feature-icon">✦</div><div><h2>Your next release belongs here.</h2><p>Host game installers on itch.io, GitHub Releases, or your own HTTPS storage, then add each download URL to the catalog feed.</p></div><button class="secondary-btn" data-view="settings">SET UP CATALOG</button></div>
+          </section>
+
+          <section id="view-updates" class="view hidden">
+            <div class="page-heading"><p class="eyebrow">KEEPING CURRENT</p><h1>Game updates</h1><p>When you publish a new catalog version, players can install the latest game build here.</p></div>
+            <div id="updatesList" class="updates-list"></div>
+          </section>
+
+          <section id="view-settings" class="view hidden">
+            <div class="page-heading"><p class="eyebrow">PREFERENCES</p><h1>Launcher settings</h1><p>Connect a hosted JSON catalog to make your games available.</p></div>
+            <div class="settings-card">
+              <label for="feedUrl">Catalog feed URL</label>
+              <p>Use a public HTTPS link to a <code>catalog.json</code> file. The launcher checks it for game versions and installer links.</p>
+              <div class="form-row"><input id="feedUrl" type="url" placeholder="https://example.com/dj-labs/catalog.json"><button id="saveFeed" class="primary-btn">SAVE &amp; LOAD</button></div>
+              <div id="settingsMessage" class="settings-message" role="status"></div>
+            </div>
+            <div class="settings-card">
+              <h2>Installing and updating games</h2>
+              <p>Each catalog entry needs a direct Windows <code>.exe</code> or <code>.msi</code> installer link and its SHA-256 checksum. Installers run normally with their own setup screens; updates download and run the newer installer. Add the installed game's full <code>.exe</code> path on its game card to enable Play.</p>
+              <p class="notice">Only use installer links you trust. The launcher checks the published checksum before opening a downloaded installer.</p>
+            </div>
+          </section>
+        </main>
+      </div>
+
+      <footer class="dock"><span><i class="live-dot"></i><span id="dockStatus">READY</span></span><span>DJ LABS DESKTOP CLIENT <b>·</b> WINDOWS</span></footer>
+      <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    </div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

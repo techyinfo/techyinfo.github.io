@@ -3,6 +3,7 @@
 A Windows-focused Tauri desktop launcher built around the supplied DJ Labs design. The included game cards are preview content; real titles appear when a catalog feed is configured.
 
 The static website is published at [https://techyinfo.github.io/](https://techyinfo.github.io/) by the GitHub Pages workflow on pushes to `main`.
+Visitors can browse and download game installers as guests; signing in is optional. The website hands installer downloads to the browser. The desktop launcher verifies the catalog checksum and starts the installer.
 
 ## Publishing games
 
@@ -49,7 +50,7 @@ Use the SHA-256 of the exact installer file hosted at the URL (PowerShell: `Get-
 
 ## Account login and website
 
-The same passwordless email-code sign-in is used by the desktop launcher and static website. Users enter their email, receive a one-time code, then enter it to sign in or create an account. Supabase handles accounts and sessions, so you do not need to operate an authentication server.
+The optional passwordless email-code sign-in is available from the account button on the desktop launcher and static website. Users enter their email, receive a one-time code, then enter it to sign in or create an account. Guests can browse and download without an account. Supabase handles accounts and sessions, so you do not need to operate an authentication server.
 
 1. Create a Supabase project and copy its **Project URL** and **anon/public key** (never use the `service_role` secret in a website or desktop app).
 2. Put those values in `auth-config.js` as `SUPABASE_URL` and `SUPABASE_ANON_KEY`.

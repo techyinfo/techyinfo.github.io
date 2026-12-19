@@ -100,7 +100,7 @@ function setAuthMode(mode) {
     ? "We’ll email you a code to create your account."
     : verifyCode
       ? `Enter the 6-digit code sent to ${pendingEmail}.`
-      : "Enter your email and we’ll send you a secure sign-in code.";
+      : "Signing in is optional. Enter your email to get a secure sign-in code.";
   byId("authEmail").readOnly = verifyCode;
   byId("codeField").classList.toggle("hidden", !verifyCode);
   byId("authCode").required = verifyCode;
@@ -114,24 +114,30 @@ function setAuthMode(mode) {
 }
 
 function showAuthGate(message = "") {
-  byId("launcherApp").classList.add("hidden");
+  byId("authGate").classList.add("auth-modal");
   byId("authGate").classList.remove("hidden");
   if (message) setAuthStatus(message, true);
 }
 
-async function enterLauncher(session) {
+function closeAuthGate() {
   byId("authGate").classList.add("hidden");
-  byId("launcherApp").classList.remove("hidden");
+  byId("authGate").classList.remove("auth-modal");
+}
+
+function setGuestAccount() {
+  byId("accountEmail").textContent = "GUEST";
+  byId("accountStatus").textContent = "GUEST · SIGN IN OPTIONAL";
+  byId("accountAvatar").textContent = "G";
+  byId("accountButton").title = "Sign in (optional)";
+}
+
+async function enterLauncher(session) {
+  closeAuthGate();
   const email = session.user?.email || "PLAYER";
   byId("accountEmail").textContent = email;
+  byId("accountStatus").textContent = "ONLINE · SIGN OUT";
   byId("accountAvatar").textContent = email.slice(0, 1).toUpperCase();
-  render();
-  if (stored("catalogUrl")) {
-    loadCatalog(stored("catalogUrl")).catch((error) => {
-      byId("settingsMessage").textContent = `Catalog could not be loaded: ${error.message}`;
-      byId("settingsMessage").className = "settings-message error";
-    });
-  }
+  byId("accountButton").title = "Sign out";
   startSessionRefresh();
 }
 
@@ -144,29 +150,34 @@ function startSessionRefresh() {
       await refreshAuthSession(session);
     } catch (error) {
       clearAuthSession();
-      showAuthGate(`Your session expired. Please sign in again. (${error.message})`);
-      setAuthMode("signin");
+      setGuestAccount();
+      closeAuthGate();
+      toast(`Session expired; continuing as a guest. ${error.message}`);
     }
   }, 30_000);
 }
 
 async function initializeAuth() {
   render();
-  const existing = readAuthSession();
-  if (!existing) {
-    setAuthMode("signin");
-    return;
+  setGuestAccount();
+  if (stored("catalogUrl")) {
+    loadCatalog(stored("catalogUrl")).catch((error) => {
+      byId("settingsMessage").textContent = `Catalog could not be loaded: ${error.message}`;
+      byId("settingsMessage").className = "settings-message error";
+    });
   }
+  const existing = readAuthSession();
+  if (!existing) return;
   try {
     const session = existing.expires_at <= Math.floor(Date.now() / 1000) + 60
       ? await refreshAuthSession(existing)
       : existing;
     const user = await authRequest("/user", { accessToken: session.access_token });
     await enterLauncher({ ...session, user });
-  } catch {
+  } catch (error) {
     clearAuthSession();
-    setAuthMode("signin");
-    setAuthStatus("Your session expired. Please sign in again.", true);
+    setGuestAccount();
+    toast(`Session expired; continuing as a guest. ${error.message}`);
   }
 }
 
@@ -218,6 +229,13 @@ function render() {
     const game = games.find((item) => item.id === button.dataset.game);
     if (game) showGame(game);
   }));
+  document.querySelectorAll("[data-details]").forEach((button) => button.addEventListener("click", () => {
+    const game = games.find((item) => item.id === button.dataset.details);
+    if (game) {
+      showGame(game);
+      document.querySelector(".content").scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }));
   document.querySelectorAll("[data-install]").forEach((button) => button.addEventListener("click", () => installGame(button.dataset.install)));
   document.querySelectorAll("[data-launch]").forEach((button) => button.addEventListener("click", () => launchGame(button.dataset.launch)));
   document.querySelectorAll("[data-save-path]").forEach((button) => button.addEventListener("click", () => saveGamePath(button.dataset.savePath)));
@@ -235,6 +253,8 @@ function renderCard(game) {
     <div class="card-art"><span class="card-glyph">${escapeHtml(game.glyph || game.title.slice(0, 2))}</span><span class="card-status">${version ? (update ? "UPDATE AVAILABLE" : "INSTALLED") : (game.demo ? "SAMPLE TITLE" : "NOT INSTALLED")}</span></div>
     <div class="card-body"><div class="card-title-row"><h3>${escapeHtml(game.title)}</h3><span class="favorite">✦</span></div>
       <p class="card-meta">${escapeHtml(game.genre)} · ${escapeHtml(version || game.version)}</p>
+      <p class="card-description">${escapeHtml(game.description || "Game details coming soon.")}</p>
+      <button class="detail-link" data-details="${escapeAttribute(game.id)}">VIEW DETAILS <span aria-hidden="true">→</span></button>
       <div class="card-controls">${version ? `<input data-path="${escapeAttribute(game.id)}" value="${escapeAttribute(path)}" placeholder="Full path to installed game .exe" aria-label="Installed game executable path"><button class="small-btn" data-save-path="${escapeAttribute(game.id)}">SAVE</button>` : ""}${action}</div>
     </div></article>`;
 }
@@ -253,6 +273,15 @@ async function installGame(id) {
   const game = games.find((item) => item.id === id);
   if (!game || game.demo || !game.installerUrl || !game.sha256) {
     toast("Add this game's HTTPS installer URL and SHA-256 to your catalog.");
+    return;
+  }
+  if (!window.__TAURI__) {
+    const link = document.createElement("a");
+    link.href = game.installerUrl;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.click();
+    toast(`Downloading ${game.title}. Open the downloaded installer to install it.`);
     return;
   }
   try {
@@ -300,7 +329,14 @@ function saveGamePath(id) {
 async function loadCatalog(url) {
   const cleanUrl = url.trim();
   if (!cleanUrl.startsWith("https://")) throw new Error("Catalog URL must start with https://");
-  const catalog = await nativeInvoke("fetch_catalog", { feedUrl: cleanUrl });
+  let catalog;
+  if (window.__TAURI__) {
+    catalog = await nativeInvoke("fetch_catalog", { feedUrl: cleanUrl });
+  } else {
+    const response = await fetch(cleanUrl);
+    if (!response.ok) throw new Error(`Catalog request failed (${response.status}).`);
+    catalog = await response.json();
+  }
   if (!catalog.games || !Array.isArray(catalog.games)) throw new Error("Catalog JSON must contain a games array.");
   games = catalog.games.map((game) => ({ ...game, demo: false }));
   if (games.some((game) => !game.id || !game.title || !game.version || !game.installerUrl || !game.sha256 || !["exe", "msi"].includes(game.installerType))) {
@@ -385,17 +421,16 @@ async function resendEmailCode() {
 async function signOut() {
   const session = readAuthSession();
   clearAuthSession();
-  showAuthGate();
-  setAuthMode("signin");
+  setGuestAccount();
+  closeAuthGate();
   if (session?.access_token) {
     try {
       await authRequest("/logout", { method: "POST", accessToken: session.access_token });
     } catch (error) {
-      setAuthStatus(`Signed out on this device, but server sign-out failed: ${error.message}`, true);
+      toast(`Signed out on this device, but server sign-out failed: ${error.message}`);
       return;
     }
   }
-  setAuthStatus("You are signed out.", false, true);
 }
 
 document.querySelectorAll("[data-view]").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
@@ -423,5 +458,16 @@ byId("changeEmail").addEventListener("click", () => {
   byId("authCode").value = "";
   setAuthMode(pendingAccountMode);
 });
-byId("accountButton").addEventListener("click", signOut);
+byId("accountButton").addEventListener("click", () => {
+  if (readAuthSession()) {
+    signOut();
+    return;
+  }
+  showAuthGate();
+  setAuthMode("signin");
+});
+byId("closeAuth").addEventListener("click", closeAuthGate);
+byId("authGate").addEventListener("click", (event) => {
+  if (event.target === byId("authGate")) closeAuthGate();
+});
 initializeAuth();

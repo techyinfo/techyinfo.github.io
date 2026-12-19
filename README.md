@@ -69,3 +69,7 @@ npm run dev
 ```
 
 Create a Windows installer with `npm run build` on a Windows machine with the Tauri prerequisites installed. Replace the temporary DJ Labs mark with the supplied studio icon in the Tauri bundle configuration when it is available.
+
+## Publishing the desktop installer
+
+Push a version tag such as `v0.1.0` to build the Windows NSIS installer and publish it as a GitHub Release. The website's **Download Windows App** links always point to the latest release installer.

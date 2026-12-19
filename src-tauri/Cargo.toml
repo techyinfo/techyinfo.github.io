@@ -1,6 +1,6 @@
 [package]
 name = "dj-labs-launcher"
-version = "0.1.0"
+version = "0.1.1"
 description = "DJ Labs desktop game launcher"
 authors = ["DJ Labs"]
 edition = "2021"

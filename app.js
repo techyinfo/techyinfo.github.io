@@ -57,7 +57,7 @@ function clearAuthSession() {
 
 async function authRequest(path, { method = "GET", body, accessToken } = {}) {
   if (!authConfigured()) {
-    throw new Error("Set your Supabase project URL and anon key in auth-config.js first.");
+    throw new Error("Email sign-in isn't set up yet. You can browse and download as a guest.");
   }
   const response = await fetch(`${SUPABASE_URL.replace(/\/+$/, "")}/auth/v1${path}`, {
     method,
@@ -92,6 +92,7 @@ function setAuthStatus(message, isError = false, isSuccess = false) {
 
 function setAuthMode(mode) {
   currentAuthMode = mode;
+  const configured = authConfigured();
   const signup = mode === "signup";
   const verifyCode = mode === "verify-code";
   byId("authEyebrow").textContent = signup ? "JOIN THE STUDIO" : verifyCode ? "CHECK YOUR INBOX" : "MEMBER ACCESS";
@@ -102,15 +103,18 @@ function setAuthMode(mode) {
       ? `Enter the 6-digit code sent to ${pendingEmail}.`
       : "Signing in is optional. Enter your email to get a secure sign-in code.";
   byId("authEmail").readOnly = verifyCode;
+  byId("authEmail").disabled = !configured;
   byId("codeField").classList.toggle("hidden", !verifyCode);
   byId("authCode").required = verifyCode;
-  byId("authSwitch").classList.toggle("hidden", verifyCode);
-  byId("changeEmail").classList.toggle("hidden", !verifyCode);
-  byId("resendCode").classList.toggle("hidden", !verifyCode);
+  byId("authCode").disabled = !configured;
+  byId("authSwitch").classList.toggle("hidden", verifyCode || !configured);
+  byId("changeEmail").classList.toggle("hidden", !verifyCode || !configured);
+  byId("resendCode").classList.toggle("hidden", !verifyCode || !configured);
   byId("authSwitch").textContent = signup ? "Sign in instead" : "Create an account";
-  byId("authSubmit").textContent = signup ? "SEND ACCOUNT CODE" : verifyCode ? "VERIFY & SIGN IN" : "SEND SIGN-IN CODE";
-  setAuthStatus(authConfigured() ? "" : "Setup needed: add your Supabase project URL and anon key.");
-  (verifyCode ? byId("authCode") : byId("authEmail")).focus();
+  byId("authSubmit").textContent = !configured ? "SIGN-IN NOT AVAILABLE" : signup ? "SEND ACCOUNT CODE" : verifyCode ? "VERIFY & SIGN IN" : "SEND SIGN-IN CODE";
+  byId("authSubmit").disabled = !configured;
+  setAuthStatus(configured ? "" : "Email sign-in isn't set up yet. Browsing and downloads work without an account.");
+  if (configured) (verifyCode ? byId("authCode") : byId("authEmail")).focus();
 }
 
 function showAuthGate(message = "") {
@@ -167,7 +171,7 @@ async function initializeAuth() {
     });
   }
   const existing = readAuthSession();
-  if (!existing) return;
+  if (!existing || !authConfigured()) return;
   try {
     const session = existing.expires_at <= Math.floor(Date.now() / 1000) + 60
       ? await refreshAuthSession(existing)
@@ -363,6 +367,10 @@ function safeColor(value) { return /^#[0-9a-f]{6}$/i.test(value || "") ? value :
 
 async function submitAuth(event) {
   event.preventDefault();
+  if (!authConfigured()) {
+    setAuthStatus("Email sign-in isn't set up yet. Browsing and downloads work without an account.");
+    return;
+  }
   if (authBusy) return;
   authBusy = true;
   byId("authSubmit").disabled = true;
